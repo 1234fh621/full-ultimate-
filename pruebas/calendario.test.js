@@ -1,0 +1,16 @@
+const vm=require('vm'),fs=require('fs');let ok=0,mal=0;const t=(n,c)=>{console.log((c?'OK  ':'FALLA ')+n);c?ok++:mal++;};
+const el=()=>({value:'',addEventListener(){},classList:{add(){},remove(){}},style:{},appendChild(){},set innerHTML(v){},get innerHTML(){return ''}});
+const ls={};const ctx={console,localStorage:{getItem:k=>ls[k]??null,setItem:(k,v)=>ls[k]=v},document:{getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},createElement:el},window:{},Date,JSON,Object,Number,isNaN,parseInt};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('js/calendario.js','utf8')+';globalThis.__x={corteParcialMin,esDiaHabil,trabajaDia,fijarMarca,PARCIAL_BASE,get dp(){return diasParcial},parcialCorte,diasParcial}',ctx);
+const x=ctx.__x,d=s=>new Date(s+'T12:00:00');
+t('17/11 tiene corte 17:00 (1020 min)',x.corteParcialMin('2026-11-17')===1020);
+t('17/11 sigue siendo día hábil',x.esDiaHabil(d('2026-11-17'))===true);
+t('18/11 no tiene corte',x.corteParcialMin('2026-11-18')===null);
+t('03/11 y demás marcas previas no cambian',x.corteParcialMin('2026-11-03')===null&&x.esDiaHabil(d('2026-11-03')));
+x.fijarMarca(x.diasParcial,x.PARCIAL_BASE,'2026-11-17',null);
+t('se puede quitar con un clic',x.corteParcialMin('2026-11-17')===null);
+x.fijarMarca(x.diasParcial,x.PARCIAL_BASE,'2026-11-17','17:00');
+t('al volver a poner 17:00 queda la marca por defecto',x.corteParcialMin('2026-11-17')===1020&&!('2026-11-17' in x.diasParcial));
+x.fijarMarca(x.diasParcial,x.PARCIAL_BASE,'2026-11-17','16:00');
+t('se puede cambiar la hora',x.corteParcialMin('2026-11-17')===960);
+console.log(ok+' ok, '+mal+' fallas');process.exit(mal?1:0);

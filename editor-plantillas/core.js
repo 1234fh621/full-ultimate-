@@ -33,7 +33,7 @@ function marcar(p,parte,i,nombre,ini,fin){
   if(fin<t.length)r.parentNode.insertBefore(parte2(t.slice(fin)),r.nextSibling);
   p.muestras[nombre]=p.muestras[nombre]||t.slice(ini,fin);
   setTexto(r,'{'+nombre+'}');
-  els(r,'color').forEach(c=>c.parentNode.removeChild(c));
+  els(r,'color').filter(c=>ROJOS.includes((c.getAttributeNS(W,'val')||'').toUpperCase())).forEach(c=>c.parentNode.removeChild(c));  // solo el rojo; otros colores (p. ej. blanco) se conservan
 }
 // La fila de tabla que contiene el run se repetirá una vez por elemento de la lista `lista`.
 function repetirFila(p,parte,i,lista){

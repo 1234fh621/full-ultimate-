@@ -54,6 +54,7 @@ const FESTIVOS_LABELS = {
   '2026-10-12':'Suspensión de labores físicas (gobernadora de BC)',
   '2026-10-30':'Checador E desincronizado 7–8 am',
   '2026-11-03':'Checadores desincronizados por cambio de hora 7–9 am',
+  '2026-11-17':'Todo el personal libre después de las 17:00 hrs',
 };
 
 // ── Marcas por defecto que SÍ se pueden quitar con un clic (a diferencia de los festivos,
@@ -68,6 +69,11 @@ const VESPERTINO_BASE = {
 const VENTANAS_BASE = {
   '2026-10-30': {ini:'07:00', fin:'08:00'},   // Checador E desincronizado
   '2026-11-03': {ini:'07:00', fin:'09:00'},   // cambio de hora
+};
+
+// Suspensión PARCIAL por defecto: 'HH:MM' = hora de corte; después de ella todo el personal está libre.
+const PARCIAL_BASE = {
+  '2026-11-17': '17:00',   // todo el personal después de las 17:00 hrs está libre
 };
 
 const MESES_CORTOS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio',
@@ -200,7 +206,7 @@ function reglaBaseTrabaja(iso, dow){
 /** true = verde (se trabaja, cuenta falta si no hay checada) · false = negro (no se trabaja) */
 function trabajaDia(iso, dow){
   // Suspensión parcial: el día se trabaja (hasta la hora de corte)
-  if(Object.prototype.hasOwnProperty.call(diasParcial, iso)) return true;
+  if(parcialCorte(iso)) return true;
   // Suspensión solo del turno vespertino: el día se trabaja (los demás turnos laboran normal)
   if(vespertinoCorte(iso)) return true;
   if(Object.prototype.hasOwnProperty.call(diasOverride, iso)) return diasOverride[iso];
@@ -209,8 +215,10 @@ function trabajaDia(iso, dow){
 
 /** Hora de corte de una suspensión parcial, en minutos desde medianoche (ej. 13:00 → 780).
  *  Devuelve null si ese día no tiene suspensión parcial. Recibe la fecha en formato 'AAAA-MM-DD'. */
+/** Hora de corte parcial de ese día ('HH:MM'): lo que el usuario marcó o, si no, la marca por defecto. */
+function parcialCorte(iso){ return (tieneProp(diasParcial, iso) ? diasParcial[iso] : PARCIAL_BASE[iso]) || null; }
 function corteParcialMin(iso){
-  const c = diasParcial[iso];
+  const c = parcialCorte(iso);
   if(!c) return null;
   const [h, m] = c.split(':').map(Number);
   if(isNaN(h) || isNaN(m)) return null;
@@ -266,10 +274,10 @@ function toggleDia(iso, dow){
     // Suspensión parcial: el día se trabaja solo hasta la hora de corte.
     const corte = valorInput('calCorte');
     if(!corte){ showAlert('Indica a partir de qué hora se suspende (ej. 13:00).', 'warning'); return; }
-    if(diasParcial[iso]===corte){
-      delete diasParcial[iso];          // mismo corte otra vez = quitar la marca
+    if(parcialCorte(iso)===corte){
+      fijarMarca(diasParcial, PARCIAL_BASE, iso, null);   // mismo corte otra vez = quitar la marca
     } else {
-      diasParcial[iso] = corte;
+      fijarMarca(diasParcial, PARCIAL_BASE, iso, corte);
     }
     delete diasOverride[iso];           // la suspensión parcial reemplaza la marca verde/negro
     fijarMarca(diasVespertino, VESPERTINO_BASE, iso, null);   // y no se combina con la vespertina
@@ -283,7 +291,7 @@ function toggleDia(iso, dow){
     const corte = valorInput('calCorteVesp');
     if(!corte){ showAlert('Indica desde qué hora se considera turno vespertino (ej. 13:00).', 'warning'); return; }
     fijarMarca(diasVespertino, VESPERTINO_BASE, iso, vespertinoCorte(iso)===corte ? null : corte);   // misma hora otra vez = quitar
-    delete diasParcial[iso];
+    fijarMarca(diasParcial, PARCIAL_BASE, iso, null);
     delete diasOverride[iso];
     guardarOverrideLS();
     renderCalendario();
@@ -303,7 +311,7 @@ function toggleDia(iso, dow){
   }
 
   const actual = trabajaDia(iso, dow);
-  delete diasParcial[iso];              // un clic normal siempre sale de la suspensión parcial
+  fijarMarca(diasParcial, PARCIAL_BASE, iso, null);              // un clic normal siempre sale de la suspensión parcial
   fijarMarca(diasVespertino, VESPERTINO_BASE, iso, null);   // ...y de la vespertina
   diasOverride[iso] = !actual;
   guardarOverrideLS();
@@ -378,7 +386,7 @@ function renderCalendario(){
       const celda = document.createElement('span');
       celda.textContent = dia;
       const trabaja = trabajaDia(iso, dow);
-      const corte = diasParcial[iso];
+      const corte = parcialCorte(iso);
       const corteVesp = vespertinoCorte(iso);
       const vent = ventanaDia(iso);
       const esOverride = Object.prototype.hasOwnProperty.call(diasOverride, iso) || !!corte

@@ -52,3 +52,24 @@ Si el sistema entrega el segundo nombre dentro de los apellidos, se corrige auto
 Los resultados del análisis pueden exportarse en **PDF**.
 
 Además, las incidencias registradas pueden incorporarse automáticamente al **memo oficial en Word**, y el sistema puede generar una **constancia de excelencia** en los casos correspondientes.
+
+---
+
+## Editor de plantillas Word (`editor-plantillas/index.html`)
+
+Permite cambiar el diseño de memos, constancias u otros documentos **sin tocar código**.
+
+1. Abre `editor-plantillas/index.html` y sube el documento en **.docx** (un PDF no puede convertirse en plantilla).
+2. Los textos en **rojo** se proponen como campos (puedes nombrarlos uno por uno o con «Marcar todos los rojos»). Cualquier otro texto también se puede marcar: tócalo, escribe el fragmento y el nombre del campo.
+3. Para una tabla, toca un texto de la fila de ejemplo y elige «Repetir esta fila»: se repetirá una vez por registro.
+4. «Validar» revisa llaves sin cerrar, marcadores partidos y textos rojos sin marcar. «Vista previa» genera un Word de ejemplo. «Descargar plantilla» entrega el .docx listo.
+5. Guarda la plantilla descargada en `plantillas/` (reemplaza la anterior o crea una subcarpeta por semestre).
+
+Solo cambia el texto de los campos: imágenes, fuentes, encabezado, pie, tablas y espaciado se conservan. Al marcar se quita únicamente el color rojo; otros colores y resaltados se respetan.
+Los campos automáticos de Word (índice, número de página) se respetan pero no se recalculan: actualiza el índice en Word (clic derecho → Actualizar campo).
+
+### Pruebas automáticas (`pruebas/`)
+`npm i pizzip docxtemplater @xmldom/xmldom jsdom` y luego `node pruebas/calendario.test.js`, `node pruebas/probar.js <memo.docx>`, `node pruebas/ui.test.js` (estas dos últimas requieren documentos de ejemplo con datos ficticios).
+
+### Marcas por defecto agregadas
+* **17/11/2026** — todo el personal queda libre después de las 17:00 (suspensión parcial con corte 17:00; se puede quitar o cambiar con un clic).

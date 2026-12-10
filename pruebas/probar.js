@@ -14,6 +14,8 @@ if(r){const ini=r.texto.indexOf('NOVIEMBRE 2026');P.marcar(p,r.parte,r.i,'period
 const fila=P.listar(p).find(x=>x.texto==='{no}');P.repetirFila(p,fila.parte,fila.i,'filas');
 const v=P.validar(p);t('sin problemas de llaves',v.problemas.length===0);console.log('campos:',v.campos.join(', '));
 t('ya no queda rojo',P.listar(p).filter(x=>x.rojo).length===0);
+const xd=p.docs['word/document.xml'];const sx=new XMLSerializer().serializeToString(xd);const mf=sx.match(/<w:r>(?:(?!<\/w:r>).)*\{fecha_hoy\}(?:(?!<\/w:r>).)*<\/w:r>/s)||sx.match(/<w:r [^>]*>(?:(?!<\/w:r>).)*\{fecha_hoy\}.*?<\/w:r>/s);
+t('conserva el color no rojo del campo (blanco sobre fondo)',!!mf&&/w:color w:val="FFFFFF"|w:color [^>]*FFFFFF/i.test(mf[0]));
 const out=P.exportar(p);fs.writeFileSync('/tmp/plantilla_out.docx',out);
 const z=new PizZip(out);t('conserva todos los archivos (imágenes, fuentes): '+orig.length,orig.every(n=>z.files[n]));
 const d=new Docxtemplater(z,{paragraphLoop:true,linebreaks:true});
