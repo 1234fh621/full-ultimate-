@@ -15,7 +15,7 @@ span.r.rojo{color:var(--rj);border-color:var(--rj)}span.r.m{color:var(--ok);bord
 </style></head><body><main>
 <h1>Editor de plantillas Word (.docx)</h1>
 <div class="card">1. Sube un documento Word. Lo que esté en <b style="color:var(--rj)">rojo</b> se propone como campo; también puedes marcar cualquier otro texto.<br><br>
-<input type="file" id="f" accept=".docx"> <span class="tag">Solo .docx. Un PDF no puede convertirse en plantilla.</span></div>
+<input type="file" id="f" accept=".docx"> <span class="tag">Solo .docx. Un PDF no puede convertirse en plantilla.</span><p id="msg0" style="white-space:pre-wrap;margin-bottom:0"></p></div>
 <div id="app" hidden>
 <div class="card" id="panel"><b>2. Marcar campo</b> — toca un texto del documento (rojo = sugerido, verde = ya marcado).<br><br>
 Texto a convertir: <input id="txt" size="28"> Nombre del campo: <input id="nom" size="18" placeholder="ej. numero_memo" list="sug">
@@ -29,7 +29,8 @@ Texto a convertir: <input id="txt" size="28"> Nombre del campo: <input id="nom" 
 <script>
 let P,sel=null,nombreArch='plantilla.docx';const $=id=>document.getElementById(id);
 const dec=(s)=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const dice=(t,e)=>{$('msg').textContent=t;$('msg').className=e?'err':'okc';};
+const dice=(t,e)=>{for(const id of ['msg','msg0']){$(id).textContent=t;$(id).className=e?'err':'okc';}};
+if(typeof PizZip==='undefined'||typeof window.docxtemplater==='undefined')dice('No se pudieron cargar las librerías necesarias (PizZip / docxtemplater). Revisa tu conexión a internet y recarga la página.',1);
 function pintar(){const l=Plantilla.listar(P);let h='',pr=null,pa=null;
  l.forEach(x=>{if(x.parte!==pa){h+=(pa?'</p>':'')+'<div class="tag"><b>'+x.parte.replace('word/','')+'</b></div><p class="par">';pa=x.parte;pr=null;}
   else if(x.parrafo!==pr&&pr!==null)h+='</p><p class="par">';pr=x.parrafo;
@@ -53,7 +54,7 @@ $('bp').onclick=()=>{try{const u8=Plantilla.exportar(P),z=new PizZip(u8),xml=z.f
  const d={};(xml.match(/\{#\w+\}/g)||[]).forEach(m=>d[m.slice(2,-1)]=[{},{}]);Object.assign(d,P.muestras);
  const doc=new window.docxtemplater(z,{paragraphLoop:true,linebreaks:true,nullGetter:p=>'‹'+p.value+'›'});doc.render(d);
  bajar(doc.getZip().generate({type:'uint8array'}),'VISTA_PREVIA.docx');dice('Vista previa generada con los textos originales como ejemplo.');}catch(e){dice('No se pudo generar la vista previa: '+e.message,1);}};
-$('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!/\.docx$/i.test(f.name))return dice('Solo se aceptan archivos .docx.',1);
+$('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(typeof PizZip==='undefined')return dice('Las librerías no cargaron. Revisa tu conexión a internet y recarga la página.',1);if(!/\.docx$/i.test(f.name))return dice('Solo se aceptan archivos .docx.',1);
  try{P=Plantilla.abrir(await f.arrayBuffer(),PizZip);nombreArch=f.name;$('app').hidden=false;sel=null;pintar();dice('Archivo cargado: '+Plantilla.listar(P).filter(x=>x.rojo).length+' textos en rojo detectados.');}
  catch(err){dice('No se pudo leer el archivo: '+err.message,1);}};
 </script></main></body></html>
