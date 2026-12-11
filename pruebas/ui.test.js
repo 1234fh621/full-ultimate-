@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom'),fs=require('fs'),path=require('path');let ok=0,mal=0;const t=(n,c)=>{console.log((c?'OK  ':'FALLA ')+n);c?ok++:mal++;};
 async function caso(archivo,pasos){
-  const base=path.resolve('editor-plantillas')+'/',nm=path.resolve('node_modules')+'/';
+  const base=path.resolve(process.env.EDITOR_DIR||'editor-plantillas')+'/',nm=path.resolve('node_modules')+'/';
   const html=fs.readFileSync(base+'index.html','utf8').replace('https://cdn.jsdelivr.net/npm/pizzip@3.2.0/dist/pizzip.js','file://'+nm+'pizzip/dist/pizzip.js').replace('https://cdn.jsdelivr.net/npm/docxtemplater@3.69.0/build/docxtemplater.min.js','file://'+nm+'docxtemplater/build/docxtemplater.js');
   const errs=[];const dom=new JSDOM(html,{url:'file://'+base+'index.html',runScripts:'dangerously',resources:'usable',pretendToBeVisual:true,beforeParse(w){w.addEventListener('error',e=>errs.push(e.message));}});
   const w=dom.window;await new Promise(r=>w.addEventListener('load',r));const $=id=>w.document.getElementById(id);
