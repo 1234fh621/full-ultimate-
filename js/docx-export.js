@@ -41,9 +41,7 @@ async function generarMemoDocx(no){
 
   try{
     // 1. Cargar la plantilla original como binario
-    const respuesta = await fetch(RUTA_PLANTILLA_MEMO);
-    if(!respuesta.ok) throw new Error(`No se pudo cargar la plantilla (${respuesta.status}). Verifica que el archivo esté en ${RUTA_PLANTILLA_MEMO}`);
-    const arrayBuffer = await respuesta.arrayBuffer();
+    const arrayBuffer = await Plantillas.obtener('memo', RUTA_PLANTILLA_MEMO);
 
     // 2. Abrir el .docx como zip
     const zip = new PizZip(arrayBuffer);
@@ -71,14 +69,14 @@ async function generarMemoDocx(no){
       };
     });
 
-    doc.render({
+    doc.render(await Plantillas.completar(arrayBuffer, {
       fecha_hoy: fechaHoy,
       numero_memo: numeroMemo,
       anio: hoy.getFullYear(),
       nombre_persona: `${r.apellidos} ${r.nombre}`.toUpperCase(),
       periodo: `${mIni} - ${mFin} ${yFin}`,
       filas: filas,
-    });
+    }));
 
     // 4. Generar el .docx final y descargarlo
     const out = doc.getZip().generate({
@@ -187,9 +185,7 @@ async function generarConstanciaDocx(no){
 
   try{
     // 1. Cargar la plantilla de constancia como binario
-    const respuesta = await fetch(RUTA_PLANTILLA_CONSTANCIA);
-    if(!respuesta.ok) throw new Error(`No se pudo cargar la plantilla (${respuesta.status}). Verifica que el archivo esté en ${RUTA_PLANTILLA_CONSTANCIA}`);
-    const arrayBuffer = await respuesta.arrayBuffer();
+    const arrayBuffer = await Plantillas.obtener('constancia', RUTA_PLANTILLA_CONSTANCIA);
 
     // 2. Abrir el .docx como zip
     const zip = new PizZip(arrayBuffer);
@@ -202,7 +198,7 @@ async function generarConstanciaDocx(no){
     const periodoIni = new Date(document.getElementById('periodoInicio').value+'T12:00:00');
     const periodoFin = new Date(document.getElementById('periodoFin').value+'T12:00:00');
 
-    doc.render({
+    doc.render(await Plantillas.completar(arrayBuffer, {
       fecha_hoy: fechaHoy,
       numero_memo: numeroMemo,
       anio: hoy.getFullYear(),
@@ -210,7 +206,7 @@ async function generarConstanciaDocx(no){
       periodo_ini: fechaCorta(periodoIni),
       periodo_fin: fechaCortaConAnio(periodoFin),
       fecha_larga: fechaLargaPalabras(hoy),
-    });
+    }));
 
     // 4. Generar el .docx final y descargarlo
     const out = doc.getZip().generate({

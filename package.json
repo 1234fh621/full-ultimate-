@@ -2,6 +2,7 @@
   "dependencies": {
     "@xmldom/xmldom": "^0.9.12",
     "docxtemplater": "^3.71.2",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.1.0",
     "pizzip": "^3.3.0"
   }

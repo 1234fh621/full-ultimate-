@@ -73,3 +73,12 @@ Los campos automáticos de Word (índice, número de página) se respetan pero n
 
 ### Marcas por defecto agregadas
 * **17/11/2026** — todo el personal queda libre después de las 17:00 (suspensión parcial con corte 17:00; se puede quitar o cambiar con un clic).
+
+## Plantillas dentro del programa (botón «📄 Plantillas y respaldo», abajo a la derecha)
+* **Versiones:** sube un .docx nuevo (memo o constancia); queda guardado y activo. Puedes volver a una anterior o a la original del programa. Se guardan en el navegador (IndexedDB).
+* **Campos manuales:** si la plantilla tiene un campo que el programa no conoce (p. ej. `{folio}`), al exportar se pide en un cuadro y se escribe a mano. Una *lista* desconocida da un error claro.
+* **Respaldo:** «Descargar respaldo» guarda un .json con las plantillas y los ajustes del calendario; «Restaurar respaldo» los recupera en otra computadora o navegador. **Hazlo al cierre de cada semestre y guarda el archivo junto al repo.**
+* Para crear la plantilla desde un Word nuevo usa el editor (enlace dentro del panel).
+
+## Pruebas
+`node pruebas/calendario.test.js`, `node pruebas/plantillas.test.js`, `node pruebas/ui.test.js`, `node pruebas/ui-sin-librerias.test.js`, `node pruebas/probar.js <memo.docx>` (algunas requieren documentos de ejemplo con datos ficticios).
