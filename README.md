@@ -82,3 +82,6 @@ Los campos automáticos de Word (índice, número de página) se respetan pero n
 
 ## Pruebas
 `node pruebas/calendario.test.js`, `node pruebas/plantillas.test.js`, `node pruebas/ui.test.js`, `node pruebas/ui-sin-librerias.test.js`, `node pruebas/probar.js <memo.docx>` (algunas requieren documentos de ejemplo con datos ficticios).
+
+## Formatos de noviembre 2026
+Las plantillas `plantillas/memo_plantilla.docx` y `plantillas/constancia_plantilla.docx` se generaron a partir de `FORMATO_DE_EJEMPLO_*_NOV_26.docx` (lo rojo = lo que cambia). Además de lo rojo, el programa llena solo la fecha de hoy, el año del memo y el periodo, porque cambian en cada documento. Se regeneran con `node pruebas/generar-plantillas-nov26.js` o se reemplazan desde el botón «Plantillas y respaldo».
