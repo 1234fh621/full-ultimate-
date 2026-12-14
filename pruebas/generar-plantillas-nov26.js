@@ -1,4 +1,4 @@
-// Convierte los formatos de ejemplo de nov-26 (lo rojo = lo que cambia) en las plantillas del programa.
+// Convierte los formatos de ejemplo de nov-26: SOLO lo rojo cambia, todo lo demás queda tal cual en las plantillas del programa.
 const fs=require('fs'),PizZip=require('pizzip'),Docx=require('docxtemplater');
 const {DOMParser,XMLSerializer}=require('@xmldom/xmldom');Object.assign(globalThis,{DOMParser,XMLSerializer});
 require('../editor-plantillas/core.js');const P=Plantilla,W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -16,12 +16,10 @@ function span(p,desde,hasta,nombre){const l=P.listar(p).filter(x=>x.parte==='wor
 function limpiar(p){for(const d of Object.values(p.docs))Array.from(d.getElementsByTagNameNS(W,'t')).forEach(t=>{if(t.textContent==='{_b}')t.textContent='';});}
 function memo(f){const p=P.abrir(fs.readFileSync(f),PizZip);
   rojos(p,{'no. Memo':'numero_memo','APELLIDO PATERNO APELLIDO MATERNO NOMBRE(S)':'nombre_persona','1116':'no','Karina Ines':'nombre_p','Estrada Morales':'apellidos_p','03/11/2026 07:44 a.m.':'fecha_inc','Falta':'observacion'});
-  span(p,'Mexicali, BC, ',null,'fecha_hoy');span(p,'{numero_memo}/',null,'anio');span(p,'correspondiente al periodo ','.','periodo');
-  const fila=P.listar(p).find(x=>x.texto==='{no}');P.repetirFila(p,fila.parte,fila.i,'filas');limpiar(p);return p;}
+  const fila=P.listar(p).find(x=>x.texto==='{no}');P.repetirFila(p,fila.parte,fila.i,'filas');return p;}
 function constancia(f){const p=P.abrir(fs.readFileSync(f),PizZip);
   rojos(p,{'no. MEMO':'numero_memo','APELLIDO PATERNO APELLIDO MATERNO NOMBRE(S)':'nombre_persona'});
-  span(p,'B.C., ',null,'fecha_hoy');span(p,'{numero_memo}/',null,'anio');span(p,'comprendido del ',' al ','periodo_ini');
-  span(p,'} al ',', no obran','periodo_fin');span(p,'B.C., a los ',', para los fines','fecha_larga');limpiar(p);return p;}
+  return p;}
 module.exports={memo,constancia};
 if(require.main===module){const U='/mnt/user-data/uploads/FORMATO_DE_EJEMPLO_';
  for(const [n,fn,f,dest] of [['memo',memo,U+'PARA_INCIDENCIAS_NOV_26.docx','plantillas/memo_plantilla.docx'],['constancia',constancia,U+'NO_INCIDENCIAS_NOV_26.docx','plantillas/constancia_plantilla.docx']]){
