@@ -1,0 +1,15 @@
+const vm=require('vm'),fs=require('fs');let ok=0,mal=0;const t=(n,c)=>{console.log((c?'OK  ':'FALLA ')+n);c?ok++:mal++;};
+const ls={};const els={periodoInicio:{value:'2026-01-07',parentNode:{appendChild(){}}},periodoFin:{value:'2026-05-21',parentNode:{appendChild(e){els.avisoPeriodo=e;}}}};
+const ctx={console,localStorage:{getItem:k=>ls[k]??null,setItem:(k,v)=>ls[k]=v},document:{getElementById:id=>els[id]||null,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({style:{}})},window:{},Date,JSON,Object,Number,isNaN,parseInt,RegExp};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('js/calendario.js','utf8')+';globalThis.__x={validarPeriodo,getDiasHabilesPeriodo,guardarPeriodoLS,cargarPeriodoLS,LS_KEY_PERIODO_INI,LS_KEY_PERIODO_FIN};globalThis.__cuenta=0;renderCalendario=function(){globalThis.__cuenta++;};',ctx);
+const x=ctx.__x,set=(i,f)=>{els.periodoInicio.value=i;els.periodoFin.value=f;};
+set('2026-01-07','2026-05-21');t('periodo normal es válido',x.validarPeriodo()==='');t('periodo normal calcula días hábiles',x.getDiasHabilesPeriodo().length>50);
+set('0002-01-07','2026-05-21');t('año tecleado a medias (0002) se rechaza',/año del periodo parece incorrecto/.test(x.validarPeriodo()));
+let e;try{x.getDiasHabilesPeriodo();}catch(er){e=er.message;}t('el análisis no se bloquea: da un error claro',/año del periodo/.test(e||''));
+const antes=ctx.__cuenta;x.guardarPeriodoLS();t('un periodo inválido no se guarda ni dibuja el calendario',ls[x.LS_KEY_PERIODO_INI]===undefined&&ctx.__cuenta===antes);
+set('','2026-05-21');t('fecha vacía se rechaza',/completas/.test(x.validarPeriodo()));
+set('2026-05-21','2026-01-07');t('inicio posterior al fin se rechaza',/posterior/.test(x.validarPeriodo()));
+set('2026-01-07','2030-01-07');t('periodo de varios años se rechaza',/demasiado largo/.test(x.validarPeriodo()));
+set('2026-08-10','2026-12-11');x.guardarPeriodoLS();t('un periodo válido sí se guarda y dibuja',ls[x.LS_KEY_PERIODO_INI]==='2026-08-10'&&ctx.__cuenta===antes+1);
+ls[x.LS_KEY_PERIODO_INI]='0002-01-07';set('2026-01-07','2026-05-21');x.cargarPeriodoLS();t('un año erróneo guardado antes se ignora al abrir',els.periodoInicio.value==='2026-01-07');
+console.log(ok+' ok, '+mal+' fallas');process.exit(mal?1:0);

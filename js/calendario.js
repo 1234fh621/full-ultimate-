@@ -168,6 +168,7 @@ function fijarMarca(mapaUsuario, base, iso, valor){
 }
 
 function guardarPeriodoLS(){
+  if(validarPeriodo()) return;   // no guardar ni dibujar un periodo inválido
   try{
     localStorage.setItem(LS_KEY_PERIODO_INI, document.getElementById('periodoInicio').value);
     localStorage.setItem(LS_KEY_PERIODO_FIN, document.getElementById('periodoFin').value);
@@ -179,8 +180,9 @@ function cargarPeriodoLS(){
   try{
     const ini = localStorage.getItem(LS_KEY_PERIODO_INI);
     const fin = localStorage.getItem(LS_KEY_PERIODO_FIN);
-    if(ini) document.getElementById('periodoInicio').value = ini;
-    if(fin) document.getElementById('periodoFin').value = fin;
+    const valida = v => /^(20\d{2})-\d{2}-\d{2}$/.test(v||'');   // ignora un año erróneo guardado antes
+    if(valida(ini)) document.getElementById('periodoInicio').value = ini;
+    if(valida(fin)) document.getElementById('periodoFin').value = fin;
   }catch(e){}
 }
 
@@ -234,7 +236,26 @@ function fmtIso(iso){
   return `${d}/${m}/${y}`;
 }
 
+/** Valida el periodo: fechas completas, años 2000-2100, inicio <= fin y máximo ~13 meses.
+ *  Evita bloqueos y datos guardados erróneos al teclear un año a mano (el campo pasa por 0002, 0020, 0202…). Devuelve '' si es válido. */
+function validarPeriodo(){
+  const vi=document.getElementById('periodoInicio').value, vf=document.getElementById('periodoFin').value, forma=/^\d{4}-\d{2}-\d{2}$/;
+  let msg='';
+  if(!forma.test(vi)||!forma.test(vf)) msg='Escribe la fecha de inicio y la de fin completas (día, mes y año).';
+  else{
+    const ini=new Date(vi+'T12:00:00'), fin=new Date(vf+'T12:00:00'), dias=(fin-ini)/86400000;
+    if(isNaN(ini)||isNaN(fin)) msg='Alguna de las fechas del periodo no es válida.';
+    else if(ini.getFullYear()<2000||ini.getFullYear()>2100||fin.getFullYear()<2000||fin.getFullYear()>2100) msg='El año del periodo parece incorrecto ('+vi.slice(0,4)+' / '+vf.slice(0,4)+'). Revísalo.';
+    else if(dias<0) msg='La fecha de inicio es posterior a la fecha de fin.';
+    else if(dias>400) msg='El periodo es demasiado largo (más de 13 meses). Revisa los años.';
+  }
+  let a=document.getElementById('avisoPeriodo');
+  if(!a){a=document.createElement('div');a.id='avisoPeriodo';a.style.cssText='color:#c62828;font-weight:600;margin:6px 0';document.getElementById('periodoFin').parentNode.appendChild(a);}
+  a.textContent=msg;return msg;
+}
+
 function getDiasHabilesPeriodo(){
+  const _msg=validarPeriodo(); if(_msg) throw new Error(_msg);
   const ini = new Date(document.getElementById('periodoInicio').value+'T12:00:00');
   const fin = new Date(document.getElementById('periodoFin').value+'T12:00:00');
   const dias = [];

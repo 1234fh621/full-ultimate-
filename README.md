@@ -88,3 +88,6 @@ Las plantillas `plantillas/memo_plantilla.docx` y `plantillas/constancia_plantil
 
 ### Si sale «NetworkError when attempting to fetch resource»
 Ocurría al abrir `index.html` con doble clic: el navegador no deja leer archivos locales con `fetch`. Desde la versión actual la plantilla original viaja en `js/plantilla-base-*.js` y no hace falta servidor. **Si cambias `plantillas/*.docx` a mano, ejecuta `node pruebas/empaquetar-plantillas.js`** (o sube la plantilla desde «Plantillas y respaldo», que no lo necesita).
+
+### Periodo con fechas mal escritas
+Al escribir un año a mano, el campo de fecha pasa por años como 0002 o 0020. El programa ahora valida el periodo (fechas completas, años 2000–2100, inicio antes del fin, máximo ~13 meses): si algo está mal muestra un aviso en rojo bajo las fechas, no guarda ese periodo y no se bloquea. Prueba: `node pruebas/periodo.test.js`.
