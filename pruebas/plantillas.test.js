@@ -1,8 +1,8 @@
 const {JSDOM}=require('jsdom'),fs=require('fs'),PizZip=require('pizzip'),Docx=require('docxtemplater'),{indexedDB}=require('fake-indexeddb');
 let ok=0,mal=0;const t=(n,c)=>{console.log((c?'OK  ':'FALLA ')+n);c?ok++:mal++;};
 const dom=new JSDOM('<body></body>',{url:'http://localhost/',runScripts:'outside-only'}),w=dom.window;
-Object.assign(w,{PizZip,docxtemplater:Docx,indexedDB,fetch:async()=>({ok:true,arrayBuffer:async()=>fs.readFileSync('plantillas/memo_plantilla.docx').buffer.slice(0)})});
-w.HTMLDialogElement.prototype.showModal=function(){};w.eval(fs.readFileSync('js/plantillas.js','utf8'));const P=w.Plantillas;
+Object.assign(w,{PizZip,docxtemplater:Docx,indexedDB,fetch:async()=>{throw new TypeError('NetworkError when attempting to fetch resource.');}});
+w.HTMLDialogElement.prototype.showModal=function(){};w.eval(fs.readFileSync('js/plantillas.js','utf8'));const P=w.Plantillas;w.PLANTILLAS_BASE={memo:fs.readFileSync('plantillas/memo_plantilla.docx').toString('base64')};
 const nueva=fs.readFileSync('/tmp/plantilla_out.docx'),buf=()=>nueva.buffer.slice(nueva.byteOffset,nueva.byteOffset+nueva.length);
 const datos={fecha_hoy:'h',numero_memo:'1',anio:2026,nombre_persona:'X',periodo:'P',filas:[{no:1,nombre_p:'a',apellidos_p:'b',fecha_inc:'f',observacion:'o'}]};
 const render=(b,d)=>{const doc=new Docx(new PizZip(b),{paragraphLoop:true});doc.render(d);return doc.getZip().file('word/document.xml').asText().replace(/<[^>]+>/g,'');};
@@ -14,7 +14,7 @@ const render=(b,d)=>{const doc=new Docx(new PizZip(b),{paragraphLoop:true});doc.
  t('pide solo el campo desconocido',pregunto.join()==='periodo');t('el valor escrito llega al documento',render(buf(),d2).includes('DICIEMBRE 2026'));
  P.pedir=async()=>null;let e1;try{await P.completar(buf(),sin);}catch(e){e1=e.message;}t('cancelar detiene la exportación',e1==='Exportación cancelada.');
  const sinLista={...datos};delete sinLista.filas;let e2;try{await P.completar(buf(),sinLista);}catch(e){e2=e.message;}t('lista desconocida da error claro',/listas que el programa no conoce \(filas\)/.test(e2));
- t('sin versiones usa la original del repo',(await P.obtener('memo','plantillas/memo_plantilla.docx')).byteLength>1000);
+ const orig=await P.obtener('memo','plantillas/memo_plantilla.docx');t('sin versiones usa la original aunque fetch falle (doble clic / file://)',orig.byteLength===fs.statSync('plantillas/memo_plantilla.docx').size);
  await P.guardar('memo','v1.docx',buf());await new Promise(r=>setTimeout(r,5));await P.guardar('memo','v2.docx',buf());
  let vs=await P.listar('memo');t('guarda versiones y la última queda activa',vs.length===2&&vs[0].nombre==='v2.docx'&&vs[0].activa&&!vs[1].activa);
  await P.activar('memo',vs[1].id);vs=await P.listar('memo');t('se puede activar una versión anterior',vs.find(v=>v.activa).nombre==='v1.docx');

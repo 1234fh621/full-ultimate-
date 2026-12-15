@@ -21,8 +21,13 @@ function validar(buf){let z;try{z=new PizZip(buf);}catch(e){throw new Error('El 
 async function activar(tipo,id){const vs=await listar(tipo);vs.forEach(v=>v.activa=(v.id===id));await poner(vs);}
 async function guardar(tipo,nombre,buf){validar(buf);const vs=await listar(tipo);vs.forEach(v=>v.activa=false);
   vs.push({id:tipo+'-'+Date.now(),tipo,nombre,fecha:Date.now(),activa:true,datos:buf});await poner(vs);return campos(buf);}
+const cargarBase=tipo=>new Promise(ok=>{const hay=()=>!!(window.PLANTILLAS_BASE&&window.PLANTILLAS_BASE[tipo]);if(hay())return ok(true);
+  const e=document.createElement('script');e.src='js/plantilla-base-'+tipo+'.js';e.onload=()=>ok(hay());e.onerror=()=>ok(false);document.head.append(e);});
+// Plantilla en uso: la versión activa guardada, o si no la original (empaquetada en js/plantilla-base-*.js; sirve con doble clic).
 async function obtener(tipo,ruta){const a=(await listar(tipo)).find(v=>v.activa);if(a)return a.datos;
-  const r=await fetch(ruta);if(!r.ok)throw new Error('No se pudo cargar la plantilla ('+r.status+'). Verifica que el archivo esté en '+ruta);return r.arrayBuffer();}
+  if(await cargarBase(tipo))return unb64(window.PLANTILLAS_BASE[tipo]);
+  try{const r=await fetch(ruta);if(r.ok)return r.arrayBuffer();}catch(e){}
+  throw new Error('No se pudo cargar la plantilla original. Abre el programa desde la carpeta completa (debe incluir js/plantilla-base-'+tipo+'.js) o sube una plantilla en «Plantillas y respaldo».');}
 async function completar(buf,datos){const {simples,bucles}=campos(buf),con=new Set(Object.keys(datos));
   Object.values(datos).forEach(v=>Array.isArray(v)&&v[0]&&Object.keys(v[0]).forEach(k=>con.add(k)));
   const mal=bucles.filter(b=>!Array.isArray(datos[b]));

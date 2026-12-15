@@ -85,3 +85,6 @@ Los campos automáticos de Word (índice, número de página) se respetan pero n
 
 ## Formatos de noviembre 2026
 Las plantillas `plantillas/memo_plantilla.docx` y `plantillas/constancia_plantilla.docx` se generaron a partir de `FORMATO_DE_EJEMPLO_*_NOV_26.docx`. **Solo lo que estaba en rojo cambia** (memo: nombre, número de memo y las filas de la tabla; constancia: nombre y número de memo). **Todo lo demás —fecha, periodo, año, textos— queda exactamente como está en el formato.** Cuando cambie el diseño, la fecha o el periodo, se sube un formato nuevo desde «Plantillas y respaldo» (o se regenera con `node pruebas/generar-plantillas-nov26.js`).
+
+### Si sale «NetworkError when attempting to fetch resource»
+Ocurría al abrir `index.html` con doble clic: el navegador no deja leer archivos locales con `fetch`. Desde la versión actual la plantilla original viaja en `js/plantilla-base-*.js` y no hace falta servidor. **Si cambias `plantillas/*.docx` a mano, ejecuta `node pruebas/empaquetar-plantillas.js`** (o sube la plantilla desde «Plantillas y respaldo», que no lo necesita).
